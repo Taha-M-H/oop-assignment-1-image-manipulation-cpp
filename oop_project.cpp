@@ -73,8 +73,84 @@ int flip() {
 
   return 0;
 }
+int Darken_and_Lighten() {
+  string filename;
+  cout << "Please enter the image you want to Darken or Lighten: ";
+  cin >> filename;
 
+  Image image(filename);
+
+  int choice;
+  cout << "Choose: \n1-Darken \n2-Lighten:\n";
+  cin >> choice;
+
+  Image new_image(image.width, image.height);
+
+  if (choice == 1) {
+    for (int i = 0; i < image.width; ++i) {
+      for (int j = 0; j < image.height; ++j) {
+        for (int k = 0; k < image.channels; ++k) {
+          // Darken the pixel value by reducing it by 50%
+          int temp = image(i, j, k) - (image(i, j, k) * 0.5);
+          // Clamp the value to 0 if it goes below that
+          if (temp < 0) temp = 0;
+          new_image(i, j, k) = temp;
+        }
+      }
+    }
+  }
+
+  else if (choice == 2) {
+    for (int i = 0; i < image.width; ++i) {
+      for (int j = 0; j < image.height; ++j) {
+        for (int k = 0; k < image.channels; ++k) {
+          // Increase the pixel value by 50% and clamp it to 255 if it exceeds that value
+          int temp = image(i, j, k) + (image(i, j, k) * 0.5);
+          // Clamp the value to 255 if it goes above that
+          if (temp > 255) temp = 255;
+          new_image(i, j, k) = temp;
+        }
+      }
+    }
+  }
+
+  else {
+    cout << "Invalid choice!" << endl;
+    return 1;
+  }
+
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):";
+  cin >> filename;
+  new_image.saveImage(filename);
+
+  return 0;
+}
+int invert() {
+  string filename;
+  cout << "Please enter the image you want to invert: ";
+  cin >> filename;
+
+  Image image(filename);
+
+  Image inverted_image(image.width, image.height);
+
+  for (int i = 0; i < image.width; ++i) {
+    for (int j = 0; j < image.height; ++j) {
+      for (int k = 0; k < image.channels; ++k) {
+        inverted_image(i, j, k) = 255 - image(i, j, k);
+      }
+    }
+  }
+
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):";
+  cin >> filename;
+  inverted_image.saveImage(filename);
+
+  return 0;
+}
 
 int main() {
-  flip();
+
+  return 0;
+
 }
