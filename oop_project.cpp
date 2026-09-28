@@ -176,8 +176,63 @@ Image BlacknWhite(Image pic) {
 }
 
 
+Image rotate90(Image pic) {
+
+  int H = pic.height;
+  int W = pic.width;
+  Image rotated_pic(H ,W);
+  for (int i = 0; i < W ; i++) {
+    for (int j = 0; j < H ;j++) {
+
+      rotated_pic(H - (j+1),i, 0) = pic(i, j, 0) ;
+      rotated_pic(H - (j+1),i, 1) = pic(i, j, 1) ;
+      rotated_pic(H - (j+1),i, 2) = pic(i, j, 2) ;
+
+    }
+  }
+  return rotated_pic;
+}
+
+Image rotate180(Image pic) {
+
+  int H = pic.height;
+  int W = pic.width;
+  Image rotated_pic(W ,H);
+  for (int i = 0; i < W ; i++) {
+    for (int j = 0; j < H ;j++) {
+
+      rotated_pic(W-(i+1), H - (j+1), 0) = pic(i, j, 0) ;
+      rotated_pic(W-(i+1), H - (j+1), 1) = pic(i, j, 1) ;
+      rotated_pic(W-(i+1), H - (j+1), 2) = pic(i, j, 2) ;
+
+    }
+  }
+  return rotated_pic;
+}
+
+
+Image rotate270(Image pic) {
+
+  int H = pic.height;
+  int W = pic.width;
+  Image rotated_pic(H ,W);
+  for (int i = 0; i < W ; i++) {
+    for (int j = 0; j < H ;j++) {
+
+      rotated_pic(j, W - (i+1), 0) = pic(i, j, 0) ;
+      rotated_pic(j, W - (i+1), 1) = pic(i, j, 1) ;
+      rotated_pic(j, W - (i+1), 2) = pic(i, j, 2) ;
+
+    }
+  }
+  return rotated_pic;
+}
+
 int main() {
 
-  return 0;
+  Image img("luffy.jpg");
+  Image result = rotate270(img);
+  result.saveImage("rotated270.png");
+
 
 }
