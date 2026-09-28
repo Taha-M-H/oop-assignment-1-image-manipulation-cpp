@@ -149,6 +149,33 @@ int invert() {
   return 0;
 }
 
+
+
+Image BlacknWhite(Image pic) {
+	for (int i = 0; i < pic.width; i++) {
+		for (int j = 0; j < pic.height;j++) {
+
+			int pexelAvg = (pic(i,j,0) + pic(i, j, 1) + pic(i, j, 2)) / 3;
+
+			if (pexelAvg <= 127) {
+				pic(i, j, 0) = 0;
+				pic(i, j, 1) = 0;
+				pic(i, j, 2) = 0;
+			}
+			else {
+
+				pic(i, j, 0) = 255;
+				pic(i, j, 1) = 255;
+				pic(i, j, 2) = 255;
+
+			}
+
+		}
+	}
+	return pic;
+}
+
+
 int main() {
 
   return 0;
