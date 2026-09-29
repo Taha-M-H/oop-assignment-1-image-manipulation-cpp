@@ -1,3 +1,26 @@
+/*
+ * CS213 - Assignment 1 - Part 1
+ * Course: Object Oriented Programming, CS213
+ * Section: S31 S32
+ *
+ * Team Members & IDs:
+ *   - Ibrahim Aymen, 20250003
+ *   - Taha Mohammed Hussein, 20250335
+ *   - Kareem gamal, 20250484
+ *   - Mohammed ibrahim, 20250532
+ *
+ * Work Breakdown:
+ *   - 20250003: Filters 1, 5, ..., Menu
+ *   - 20250335: Filters 2, 6, ...
+ *   - 20250484: Filters 3, 7, ...
+ *   - 20250532: Filters 4, 8, ...
+ *
+ * Description:
+ *   Console-based image processing application. Loads an image, applies a
+ *   selected filter, and saves the result, using Image_Class.h.
+ */
+
+
 #include <iostream>
 using namespace std;
 #include "Image_Class.h"
@@ -151,88 +174,75 @@ int invert() {
 
 
 
-Image BlacknWhite(Image pic) {
-	for (int i = 0; i < pic.width; i++) {
-		for (int j = 0; j < pic.height;j++) {
-
-			int pexelAvg = (pic(i,j,0) + pic(i, j, 1) + pic(i, j, 2)) / 3;
-
-			if (pexelAvg <= 127) {
-				pic(i, j, 0) = 0;
-				pic(i, j, 1) = 0;
-				pic(i, j, 2) = 0;
-			}
-			else {
-
-				pic(i, j, 0) = 255;
-				pic(i, j, 1) = 255;
-				pic(i, j, 2) = 255;
-
-			}
-
-		}
-	}
-	return pic;
-}
 
 
-Image rotate90(Image pic) {
+Image BlacknWhite() {
+  string filename;
+  cout << "Please enter the image you want to convert to black and white: ";
+  cin >> filename;
 
-  int H = pic.height;
-  int W = pic.width;
-  Image rotated_pic(H ,W);
-  for (int i = 0; i < W ; i++) {
-    for (int j = 0; j < H ;j++) {
+  Image image(filename);
 
-      rotated_pic(H - (j+1),i, 0) = pic(i, j, 0) ;
-      rotated_pic(H - (j+1),i, 1) = pic(i, j, 1) ;
-      rotated_pic(H - (j+1),i, 2) = pic(i, j, 2) ;
+  for (int i = 0; i < image.width; i++) {
+    for (int j = 0; j < image.height; j++) {
+      int avg = (image(i, j, 0) + image(i, j, 1) + image(i, j, 2)) / 3;
+      int value = (avg <= 127) ? 0 : 255;
 
+      for (int k = 0; k < 3; k++)
+        image(i, j, k) = value;
     }
   }
-  return rotated_pic;
+
+  cout << "Enter the new image name with extension (.jpg, .png, ...): ";
+  cin >> filename;
+  image.saveImage(filename);
+
+  return image;
 }
 
-Image rotate180(Image pic) {
 
-  int H = pic.height;
-  int W = pic.width;
-  Image rotated_pic(W ,H);
-  for (int i = 0; i < W ; i++) {
-    for (int j = 0; j < H ;j++) {
 
-      rotated_pic(W-(i+1), H - (j+1), 0) = pic(i, j, 0) ;
-      rotated_pic(W-(i+1), H - (j+1), 1) = pic(i, j, 1) ;
-      rotated_pic(W-(i+1), H - (j+1), 2) = pic(i, j, 2) ;
+int rotate() {
+  string filename;
+  cout << "Please enter the image you want to rotate: ";
+  cin >> filename;
 
+  Image image(filename);
+
+  int choice;
+  cout << "Choose: \n1-90 \n2-180 \n3-270\n";
+  cin >> choice;
+
+  if (choice < 1 || choice > 3) {
+    cout << "Invalid choice!" << endl;
+    return 0;
+
+  int W = image.width;
+  int H = image.height;
+  Image rotated_pic((choice == 2) ? W : H, (choice == 2) ? H : W);
+
+  for (int i = 0; i < W; i++) {
+    for (int j = 0; j < H; j++) {
+      for (int k = 0; k < 3; k++) {
+        if (choice == 1)
+          rotated_pic(H - (j + 1), i, k) = image(i, j, k);
+        else if (choice == 2)
+          rotated_pic(W - (i + 1), H - (j + 1), k) = image(i, j, k);
+        else
+          rotated_pic(j, W - (i + 1), k) = image(i, j, k);
+      }
     }
   }
-  return rotated_pic;
+
+  cout << "Enter the new image name with extension (.jpg, .png, ...): ";
+  cin >> filename;
+  rotated_pic.saveImage(filename);
+
+  return 0;
 }
 
 
-Image rotate270(Image pic) {
 
-  int H = pic.height;
-  int W = pic.width;
-  Image rotated_pic(H ,W);
-  for (int i = 0; i < W ; i++) {
-    for (int j = 0; j < H ;j++) {
-
-      rotated_pic(j, W - (i+1), 0) = pic(i, j, 0) ;
-      rotated_pic(j, W - (i+1), 1) = pic(i, j, 1) ;
-      rotated_pic(j, W - (i+1), 2) = pic(i, j, 2) ;
-
-    }
-  }
-  return rotated_pic;
-}
-
-int main() {
-
-  Image img("luffy.jpg");
-  Image result = rotate270(img);
-  result.saveImage("rotated270.png");
-
+int main()  {
 
 }
