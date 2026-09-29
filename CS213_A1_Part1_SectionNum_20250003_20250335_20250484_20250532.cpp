@@ -1,3 +1,25 @@
+/*
+ * CS213 - Assignment 1 - Part 1
+ * Course: Object Oriented Programming, CS213
+ * Section: S31 S32
+ *
+ * Team Members & IDs:
+ *   - Ibrahim Aymen, 20250003
+ *   - Taha Mohammed Hussein, 20250335
+ *   - Kareem gamal, 20250484
+ *   - Mohammed ibrahim, 20250532
+ *
+ * Work Breakdown:
+ *   - 20250003: Filters 1, 5, ..., Menu
+ *   - 20250335: Filters 2, 6, ...
+ *   - 20250484: Filters 3, 7, ...
+ *   - 20250532: Filters 4, 8, ...
+ *
+ * Description:
+ *   Console-based image processing application. Loads an image, applies a
+ *   selected filter, and saves the result, using Image_Class.h.
+ */
+
 #include <iostream>
 using namespace std;
 #include "Image_Class.h"
