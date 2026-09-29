@@ -1,1 +1,3 @@
-*.exe
+*.exe*.png
+.vs/
+CppProperties.json

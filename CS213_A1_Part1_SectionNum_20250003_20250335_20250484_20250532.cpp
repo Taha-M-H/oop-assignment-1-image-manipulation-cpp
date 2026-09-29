@@ -221,6 +221,12 @@ int rotate(string filename) {
   return 0;
 }
 
+int rotate() {
+  string filename;
+  cout << "Please enter the image you want to rotate: ";
+  cin >> filename;
+
+  Image image(filename);
 
 int main() {
   cout << "Welcome to our image editor program\n";
