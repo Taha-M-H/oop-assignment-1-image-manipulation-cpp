@@ -20,20 +20,14 @@
  *   selected filter, and saves the result, using Image_Class.h.
  */
 
-
 #include <iostream>
 using namespace std;
 #include "Image_Class.h"
 
-int grayscale() {
-
-// input the image from the user
-  string filename;
-  cout << "Please enter the image you want to convert to gray: ";
-  cin >> filename;
+int grayscale(string filename) {
 
   Image image(filename);
-// iterate through image pixels to apply filter
+
   for (int i = 0; i < image.width; i++) {
     for (int j = 0; j < image.height; j++) {
       
@@ -50,17 +44,14 @@ int grayscale() {
       image(i,j,2) = avg;
     }
   }
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):";
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
   cin >> filename;
   image.saveImage(filename);
 
   return 0;
 }
 
-int flip() {
-  string filename;
-  cout << "Please enter the image you want to flip: ";
-  cin >> filename;
+int flip(string filename) {
 
   Image image(filename);
   
@@ -90,16 +81,18 @@ int flip() {
     }
   }
 
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):";
+  else {
+    cout << "Invalid Choice!\n";
+    return 1;
+  }
+
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
   cin >> filename;
   flipped_image.saveImage(filename);
 
   return 0;
 }
-int Darken_and_Lighten() {
-  string filename;
-  cout << "Please enter the image you want to Darken or Lighten: ";
-  cin >> filename;
+int Darken_and_Lighten(string filename) {
 
   Image image(filename);
 
@@ -138,20 +131,18 @@ int Darken_and_Lighten() {
   }
 
   else {
-    cout << "Invalid choice!" << endl;
+    cout << "Invalid choice!\n" << endl;
     return 1;
   }
 
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):";
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
   cin >> filename;
   new_image.saveImage(filename);
 
   return 0;
 }
-int invert() {
-  string filename;
-  cout << "Please enter the image you want to invert: ";
-  cin >> filename;
+
+int invert(string filename) {
 
   Image image(filename);
 
@@ -165,21 +156,14 @@ int invert() {
     }
   }
 
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):";
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
   cin >> filename;
   inverted_image.saveImage(filename);
 
   return 0;
 }
 
-
-
-
-
-Image BlacknWhite() {
-  string filename;
-  cout << "Please enter the image you want to convert to black and white: ";
-  cin >> filename;
+int BlacknWhite(string filename) {
 
   Image image(filename);
 
@@ -193,19 +177,14 @@ Image BlacknWhite() {
     }
   }
 
-  cout << "Enter the new image name with extension (.jpg, .png, ...): ";
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
   cin >> filename;
   image.saveImage(filename);
 
-  return image;
+  return 0;
 }
 
-
-
-int rotate() {
-  string filename;
-  cout << "Please enter the image you want to rotate: ";
-  cin >> filename;
+int rotate(string filename) {
 
   Image image(filename);
 
@@ -214,8 +193,9 @@ int rotate() {
   cin >> choice;
 
   if (choice < 1 || choice > 3) {
-    cout << "Invalid choice!" << endl;
-    return 0;
+    cout << "Invalid choice!\n" << endl;
+    return 1;
+  }
 
   int W = image.width;
   int H = image.height;
@@ -234,15 +214,45 @@ int rotate() {
     }
   }
 
-  cout << "Enter the new image name with extension (.jpg, .png, ...): ";
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
   cin >> filename;
   rotated_pic.saveImage(filename);
 
   return 0;
 }
 
+int rotate() {
+  string filename;
+  cout << "Please enter the image you want to rotate: ";
+  cin >> filename;
 
+  Image image(filename);
 
-int main()  {
+int main() {
+  cout << "Welcome to our image editor program\n";
 
+  while (true) {
+    cout << "Please enter the image you want to edit (or 0 to exit): \n";
+    string filename; cin >> filename;
+
+    if (filename == "0") {
+      cout << "Exiting Program...\n";
+      break;
+    }
+
+    cout << "Choose which filter you want to apply: \n1-Gray Scale \n2-Black & White \n3-Invert \n4-Frame \n5-Flip \n6-Rotate \n7-Darken/Lighten \n8-Resize:\n";
+    int choice; cin >> choice;
+
+    switch (choice) {
+      case 1: grayscale(filename); break;
+      case 2: BlacknWhite(filename); break;
+      case 3: invert(filename); break; 
+      case 5: flip(filename); break; 
+      case 6: rotate(filename); break;
+      case 7: Darken_and_Lighten(filename); break;
+      default: cout << "Invalid Selection\n"; break;
+    }
+  }
+
+  return 0;
 }
