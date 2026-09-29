@@ -227,7 +227,7 @@ int rotate() {
   cin >> filename;
 
   Image image(filename);
-
+}
 int main() {
   cout << "Welcome to our image editor program\n";
 
