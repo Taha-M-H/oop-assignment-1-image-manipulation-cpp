@@ -21,18 +21,342 @@
  */
 
 #include <iostream>
+#include <cmath>
 using namespace std;
 #include "Image_Class.h"
+
+int Resize(string filename) {
+    Image image(filename);
+
+    int resize_choice;
+
+    cout << "Please choose the resize method: (1 for exact dimensions, 2 for ratio): ";
+
+    cin >> resize_choice;
+
+    int newWidth, newHeight;
+
+    if (resize_choice == 1) {
+
+        cout << "Please enter the new width and height of the image (for example: 800 600) : ";
+        cin >> newWidth >> newHeight;
+
+        if (newWidth <= 0 || newHeight <= 0) {
+            cout << "Invalid dimensions, width and height must be greater than 0.\n";
+            return 1;
+        }
+    }
+
+    else if (resize_choice == 2) {
+
+        double ratio;
+
+        cout << "Please enter the resize ratio (for example: 0.5 for half size or 1.5 for 150%): ";
+        cin >> ratio;
+
+        if (ratio <= 0) {
+            cout << "Invalid ratio! The ratio must be greater than 0.\n";
+            return 1;
+        }
+
+        newWidth = static_cast<int>(round(image.width * ratio));
+        newHeight = static_cast<int>(round(image.height * ratio));
+
+        if (newWidth <= 0 || newHeight <= 0) {
+            cout << "The ratio is too small and resulted in invalid dimensions.\n";
+            return 1;
+        }
+    }
+
+    else {
+
+        cout << "Invalid choice!\n";
+        return 1;
+    }
+
+    Image resizedImage(newWidth, newHeight);
+
+    for (int newX = 0; newX < newWidth; newX++) {
+        for (int newY = 0; newY < newHeight; newY++) {
+
+            int originalX = (newX * image.width) / newWidth;
+            int originalY = (newY * image.height) / newHeight;
+
+            for (int k = 0; k < 3; k++) {
+                resizedImage(newX, newY, k) = image(originalX, originalY, k);
+            }
+        }
+    }
+
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+
+    cin >> filename;
+
+    resizedImage.saveImage(filename);
+
+    return 0;
+}
+
+int Simple_Frame(string filename)
+{
+    Image image(filename);
+
+    int thickness;
+    int frame_color[3];
+
+    cout << "Enter frame thickness: ";
+    cin >> thickness;
+
+    cout << "Enter frame RGB values: ";
+    cin >> frame_color[0] >> frame_color[1] >> frame_color[2];
+
+    int width = image.width;
+    int height = image.height;
+
+    int newWidth = width + 2 * thickness;
+    int newHeight = height + 2 * thickness;
+
+    Image newImage(newWidth, newHeight);
+
+    for (int x = 0; x < width; x++)
+    {
+        for (int y = 0; y < height; y++)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                newImage(x + thickness, y + thickness, k) = image(x, y, k);
+            }
+        }
+    }
+
+    for (int x = 0; x < newWidth; x++)
+    {
+        for (int y = 0; y < newHeight; y++)
+        {
+            if (x < thickness || x >= width + thickness || y < thickness || y >= height + thickness)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    newImage(x, y, k) = frame_color[k];
+                }
+            }
+        }
+    }
+
+    cout << "Enter the name of the new image after conversion and specify the extension (.jpg, .png, .....): ";
+    cin >> filename;
+
+    newImage.saveImage(filename);
+
+    return 0;
+}
+
+void Double_Frame(Image &image, int thickness, int color[])
+{
+    int width = image.width;
+    int height = image.height;
+
+    int position = thickness / 6;
+
+    for (int x = 0; x < width; x++)
+    {
+        for (int k = 0; k < 3; k++)
+        {
+            image(x, position, k) = color[k];
+            image(x, height - position - 1, k) = color[k];
+        }
+    }
+
+    for (int y = 0; y < height; y++)
+    {
+        for (int k = 0; k < 3; k++)
+        {
+            image(position, y, k) = color[k];
+            image(width - position - 1, y, k) = color[k];
+        }
+    }
+}
+
+void Diamond_Frame(Image &image, int thickness, int color[])
+{
+    int width = image.width;
+    int height = image.height;
+
+    int size = thickness / 2;
+
+    for (int x = 0; x < thickness; x++)
+    {
+        for (int y = 0; y < thickness; y++)
+        {
+            if (abs(x - size) + abs(y - size) <= size)
+            {
+                for (int k = 0; k < 3; k++)
+                  {
+                    image(x, y, k) = color[k];
+                  }  
+            }
+        }
+    }
+
+    for (int x = width - thickness; x < width; x++)
+    {
+        for (int y = 0; y < thickness; y++)
+        {
+            if (abs(x - (width - size - 1)) + abs(y - size) <= size)
+            {
+                for (int k = 0; k < 3; k++)
+                  {
+                      image(x, y, k) = color[k];
+                  } 
+            }
+        }
+    }
+
+    for (int x = 0; x < thickness; x++)
+    {
+        for (int y = height - thickness; y < height; y++)
+        {
+            if (abs(x - size) + abs(y - (height - size - 1)) <= size)
+            {
+                for (int k = 0; k < 3; k++)
+                  {
+                     image(x, y, k) = color[k];
+                  }  
+            }
+        }
+    }
+
+    for (int x = width - thickness; x < width; x++)
+    {
+        for (int y = height - thickness; y < height; y++)
+        {
+            if (abs(x - (width - size - 1)) + abs(y - (height - size - 1)) <= size)
+            {
+                for (int k = 0; k < 3; k++)
+                  {
+                    image(x, y, k) = color[k];
+                  }  
+            }
+        }
+    }
+}
+
+int Decorative_Frame(string filename)
+{
+    Image image(filename);
+
+    int choice;
+    int thickness;
+    int frame_color[3];
+    int decoration_color[3];
+
+    cout << "Please choose the decorative frame type (1 for double frame, 2 for diamond frame): ";
+    cin >> choice;
+
+    if (choice != 1 && choice != 2)
+    {
+        cout << "Invalid choice!\n";
+        return 1;
+    }
+
+    cout << "Enter frame thickness: ";
+    cin >> thickness;
+
+    cout << "Enter frame RGB values: ";
+    cin >> frame_color[0] >> frame_color[1] >> frame_color[2];
+
+    if (choice == 1)
+    {
+        cout << "Enter accent RGB values: ";
+        cin >> decoration_color[0] >> decoration_color[1] >> decoration_color[2];
+    }
+    else
+    {
+        cout << "Enter diamond RGB values: ";
+        cin >> decoration_color[0] >> decoration_color[1] >> decoration_color[2];
+    }
+
+    int width = image.width;
+    int height = image.height;
+
+    int newWidth = width + 2 * thickness;
+    int newHeight = height + 2 * thickness;
+
+    Image newImage(newWidth, newHeight);
+
+    for (int x = 0; x < width; x++)
+    {
+        for (int y = 0; y < height; y++)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+              newImage(x + thickness, y + thickness, k) = image(x, y, k);
+            }
+        }
+    }
+
+    for (int x = 0; x < newWidth; x++)
+    {
+        for (int y = 0; y < newHeight; y++)
+        {
+            if (x < thickness || x >= width + thickness || y < thickness || y >= height + thickness)
+            {
+                for (int k = 0; k < 3; k++)
+                  {
+                    newImage(x, y, k) = frame_color[k];
+                  }  
+            }
+        }
+    }
+
+    if (choice == 1)
+    {
+        Double_Frame(newImage, thickness, decoration_color);
+    }
+    else
+    {
+        Diamond_Frame(newImage, thickness, decoration_color);
+    }
+
+    cout << "Enter the name of the new image after conversion and specify the extension (.jpg, .png, .....): ";
+    cin >> filename;
+
+    newImage.saveImage(filename);
+
+    return 0;
+}
+
+int Add_Frame_to_Image(string filename)
+{
+    int choice;
+
+    cout << "Please choose the type of frame you want to add (1 for simple frame, 2 for decorative frame): ";
+    cin >> choice;
+
+    if (choice == 1)
+    {
+        Simple_Frame(filename);
+    }
+    else if (choice == 2)
+    {
+        Decorative_Frame(filename);
+    }
+    else
+    {
+        cout << "Invalid choice!\n";
+        return 1;
+    }
+
+    return 0;
+}
 
 int grayscale(string filename) {
 
   Image image(filename);
-
+  
   for (int i = 0; i < image.width; i++) {
     for (int j = 0; j < image.height; j++) {
-      
       int avg = 0;
-
       for (int k = 0; k < 3; k++) {
         avg += image(i,j,k);
       }
@@ -92,6 +416,7 @@ int flip(string filename) {
 
   return 0;
 }
+
 int Darken_and_Lighten(string filename) {
 
   Image image(filename);
@@ -113,9 +438,9 @@ int Darken_and_Lighten(string filename) {
     for (int i = 0; i < image.width; ++i) {
       for (int j = 0; j < image.height; ++j) {
         for (int k = 0; k < image.channels; ++k) {
-          // Darken the pixel value by reducing it by 50%
+
           int temp = image(i, j, k) - (image(i, j, k) * 0.5);
-          // Clamp the value to 0 if it goes below that
+
           if (temp < 0) temp = 0;
           new_image(i, j, k) = temp;
         }
@@ -127,9 +452,9 @@ int Darken_and_Lighten(string filename) {
     for (int i = 0; i < image.width; ++i) {
       for (int j = 0; j < image.height; ++j) {
         for (int k = 0; k < image.channels; ++k) {
-          // Increase the pixel value by 50% and clamp it to 255 if it exceeds that value
+
           int temp = image(i, j, k) + (image(i, j, k) * 0.5);
-          // Clamp the value to 255 if it goes above that
+
           if (temp > 255) temp = 255;
           new_image(i, j, k) = temp;
         }
@@ -234,27 +559,31 @@ int rotate(string filename) {
 }
 
 int main() {
+  int choice;
+  string filename; 
   cout << "Welcome to our image editor program\n";
 
   while (true) {
-    cout << "Please enter the image you want to edit (or 0 to exit): \n";
-    string filename; cin >> filename;
+    cout << "Please enter the image you want to edit (ex: img.jpg or 0 to exit): \n";
+    cin >> filename;
 
     if (filename == "0") {
       cout << "Exiting Program...\n";
       break;
     }
 
-    cout << "Choose which filter you want to apply: \n1-Gray Scale \n2-Black & White \n3-Invert \n4-Frame \n5-Flip \n6-Rotate \n7-Darken/Lighten \n8-Resize:\n";
-    int choice; cin >> choice;
+    cout << "Choose which filter you want to apply: \n1-Gray Scale \n2-Black & White \n3-Invert \n4-Frame \n5-Flip \n6-Rotate \n7-Darken/Lighten \n8-Resize\n";
+    cin >> choice;
 
     switch (choice) {
       case 1: grayscale(filename); break;
       case 2: BlacknWhite(filename); break;
       case 3: invert(filename); break; 
+      case 4: Add_Frame_to_Image(filename); break;
       case 5: flip(filename); break; 
       case 6: rotate(filename); break;
       case 7: Darken_and_Lighten(filename); break;
+      case 8: Resize(filename); break;
       default: cout << "Invalid Selection\n"; break;
     }
   }
