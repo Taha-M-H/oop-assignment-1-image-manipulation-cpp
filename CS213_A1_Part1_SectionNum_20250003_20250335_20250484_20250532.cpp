@@ -102,7 +102,14 @@ int Darken_and_Lighten(string filename) {
 
   Image new_image(image.width, image.height);
 
-  if (choice == 1) {
+  if (cin.fail()) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Invalid input!\n";
+    return 1;
+  }
+
+  else if (choice == 1) {
     for (int i = 0; i < image.width; ++i) {
       for (int j = 0; j < image.height; ++j) {
         for (int k = 0; k < image.channels; ++k) {
@@ -187,15 +194,20 @@ int BlacknWhite(string filename) {
 int rotate(string filename) {
 
   Image image(filename);
+  int choice ;
+    cout << "Choose: \n1-90 \n2-180 \n3-270\n";
+    cin >> choice;
+    if (cin.fail()) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "Invalid input!\n";
+      return 1;
+    }
+    else if (choice < 1 || choice > 3) {
+      cout << "Invalid choice!\n" << endl;
+      return 1;
+    }
 
-  int choice;
-  cout << "Choose: \n1-90 \n2-180 \n3-270\n";
-  cin >> choice;
-
-  if (choice < 1 || choice > 3) {
-    cout << "Invalid choice!\n" << endl;
-    return 1;
-  }
 
   int W = image.width;
   int H = image.height;
@@ -221,13 +233,6 @@ int rotate(string filename) {
   return 0;
 }
 
-int rotate() {
-  string filename;
-  cout << "Please enter the image you want to rotate: ";
-  cin >> filename;
-
-  Image image(filename);
-}
 int main() {
   cout << "Welcome to our image editor program\n";
 
