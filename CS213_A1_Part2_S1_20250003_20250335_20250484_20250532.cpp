@@ -1,7 +1,7 @@
 /*
- * CS213 - Assignment 1 - Part 1
+ * CS213 - Assignment 1 - Part 2
  * Course: Object Oriented Programming, CS213
- * Section: S31 S32
+ * Section: S1 S2
  *
  * Team Members & IDs:
  *   - Ibrahim Ayman, 20250003
