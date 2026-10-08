@@ -25,6 +25,158 @@
 using namespace std;
 #include "Image_Class.h"
 
+int Skew(string filename) {
+    Image image(filename);
+
+    int skew_choice;
+    cout << "Choose skew direction:\n";
+    cout << "1 - Horizontal Skew\n";
+    cout << "2 - Vertical Skew\n";
+    cin >> skew_choice;
+
+    if (skew_choice != 1 && skew_choice != 2) {
+        cout << "Invalid choice!\n";
+        return 1;
+    }
+
+    double skew_factor;
+    cout << "Enter skew factor (e.g., 0.5 for 50%): ";
+    cin >> skew_factor;
+
+    if (skew_factor < -1.0 || skew_factor > 1.0) {
+        cout << "Invalid skew factor! It must be between -1.0 and 1.0.\n";
+        return 1;
+    }
+
+    int newWidth = image.width;
+    int newHeight = image.height;
+
+    int offsetX = 0;
+    int offsetY = 0;
+
+    if (skew_choice == 1) {
+        int shift = static_cast<int>(image.height * abs(skew_factor));
+
+        newWidth = image.width + shift;
+
+        if (skew_factor < 0) {
+            offsetX = shift;
+        }
+    }
+    else {
+        int shift = static_cast<int>(image.width * abs(skew_factor));
+
+        newHeight = image.height + shift;
+
+        if (skew_factor < 0) {
+            offsetY = shift;
+        }
+    }
+
+    Image skewedImage(newWidth, newHeight);
+
+    for (int x = 0; x < image.width; x++) {
+        for (int y = 0; y < image.height; y++) {
+
+            int newX = x;
+            int newY = y;
+
+            if (skew_choice == 1) {
+                newX = x + static_cast<int>(y * skew_factor) + offsetX;
+            }
+            else {
+                newY = y + static_cast<int>(x * skew_factor) + offsetY;
+            }
+
+            if (newX >= 0 && newX < newWidth && newY >= 0 && newY < newHeight) {
+
+                for (int k = 0; k < 3; k++) {
+                    skewedImage(newX, newY, k) = image(x, y, k);
+                }
+            }
+        }
+    }
+
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+
+    cin >> filename;
+    skewedImage.saveImage(filename);
+
+    return 0;
+}
+
+int Infrared(string filename) {
+    Image image(filename);
+
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+            int red = image(i, j, 0);
+            int green = image(i, j, 1);
+            int blue = image(i, j, 2);
+
+            int brightness = static_cast<int>(0.299 * red + 0.587 * green + 0.114 * blue);
+
+            image(i, j, 0) = 255;
+            image(i, j, 1) = brightness;
+            image(i, j, 2) = brightness;
+        }
+    }
+
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    image.saveImage(filename);
+
+    return 0;
+}
+
+int Blur(string filename) {
+    Image image(filename);
+
+    int kernelSize;
+    cout << "Enter the size of the blur kernel (odd number): ";
+    cin >> kernelSize;
+
+    if (kernelSize % 2 == 0 || kernelSize < 1) {
+        cout << "Invalid kernel size! It must be a positive odd number.\n";
+        return 1;
+    }
+
+    Image blurredImage(image.width, image.height);
+
+    int offset = kernelSize / 2;
+
+    for (int x = 0; x < image.width; x++) {
+        for (int y = 0; y < image.height; y++) {
+            int sum[3] = {0, 0, 0};
+            int count = 0;
+
+            for (int i = -offset; i <= offset; i++) {
+                for (int j = -offset; j <= offset; j++) {
+                    int newX = x + i;
+                    int newY = y + j;
+
+                    if (newX >= 0 && newX < image.width && newY >= 0 && newY < image.height) {
+                        for (int k = 0; k < 3; k++) {
+                            sum[k] += image(newX, newY, k);
+                        }
+                        count++;
+                    }
+                }
+            }
+
+            for (int k = 0; k < 3; k++) {
+                blurredImage(x, y, k) = sum[k] / count;
+            }
+        }
+    }
+
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    blurredImage.saveImage(filename);
+
+    return 0;
+}
+
 int Resize(string filename) {
     Image image(filename);
 
@@ -326,7 +478,7 @@ int Decorative_Frame(string filename)
     return 0;
 }
 
-int Add_Frame_to_Image(string filename)
+int Add_Frame(string filename)
 {
     int choice;
 
@@ -350,7 +502,7 @@ int Add_Frame_to_Image(string filename)
     return 0;
 }
 
-int grayscale(string filename) {
+int Grayscale(string filename) {
 
   Image image(filename);
   
@@ -375,7 +527,7 @@ int grayscale(string filename) {
   return 0;
 }
 
-int flip(string filename) {
+int Flip(string filename) {
 
   Image image(filename);
   
@@ -474,7 +626,7 @@ int Darken_and_Lighten(string filename) {
   return 0;
 }
 
-int invert(string filename) {
+int Invert(string filename) {
 
   Image image(filename);
 
@@ -495,7 +647,7 @@ int invert(string filename) {
   return 0;
 }
 
-int BlacknWhite(string filename) {
+int Black_and_White(string filename) {
 
   Image image(filename);
 
@@ -516,7 +668,7 @@ int BlacknWhite(string filename) {
   return 0;
 }
 
-int rotate(string filename) {
+int Rotate(string filename) {
 
   Image image(filename);
   int choice ;
@@ -558,7 +710,7 @@ int rotate(string filename) {
   return 0;
 }
 
-int edgeDetection(string filename) {
+int Edge_Detection(string filename) {
 
     Image image(filename);
     int H = image.height;
@@ -610,7 +762,7 @@ int edgeDetection(string filename) {
     return 0;
 }
 
-int OldTV(string filename) {
+int Old_TV(string filename) {
     Image image(filename);
     int H = image.height;
     int W = image.width;
@@ -634,7 +786,7 @@ int OldTV(string filename) {
     return 0;
 }
 
-int merge(string filename) {
+int Merge(string filename) {
   cout << "input second image: \n";
   string image2;
   cin >> image2;
@@ -713,7 +865,7 @@ int merge(string filename) {
   }
 }
 
-int sunlight(string filename) {
+int Sunlight(string filename) {
   Image image(filename);
   Image result(image.width,image.height);
 
@@ -745,27 +897,28 @@ int main() {
       break;
     }
 
-    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 9-Merge \n 10-EdgeDetection \n 11-Crop \n 12-Blur \n 13-Sunlight \n 14-OldTV \n 15-Purple \n 16-Infrared \n 17-Skew \n 18-Oil Painting \n";
+    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 9-Merge \n 10-EdgeDetection \n 11-Crop \n 12-Blur \n 13-Sunlight \n 14-OldTV \n 15-Purple \n 16-Infrared \n 17-Skew \n 18-Oil Painting \nOr enter 0 to exit the program: \n";
     cin >> choice;
 
     switch (choice) {
-      case 1: grayscale(filename); break;
-      case 2: BlacknWhite(filename); break;
-      case 3: invert(filename); break; 
-      case 4: Add_Frame_to_Image(filename); break;
-      case 5: flip(filename); break; 
-      case 6: rotate(filename); break;
+      case 0: cout << "Exiting Program...\n"; return 0;  
+      case 1: Grayscale(filename); break;
+      case 2: Black_and_White(filename); break;
+      case 3: Invert(filename); break;
+      case 4: Add_Frame(filename); break;
+      case 5: Flip(filename); break;
+      case 6: Rotate(filename); break;
       case 7: Darken_and_Lighten(filename); break;
       case 8: Resize(filename); break;
-      case 9: merge(filename); break;
-      case 10: edgeDetection(filename); break;
+      case 9: Merge(filename); break;
+      case 10: Edge_Detection(filename); break;
       case 11: break;
-      case 12: break;
-      case 13: sunlight(filename); break;
-      case 14: OldTV(filename); break;
+      case 12: Blur(filename); break;
+      case 13: Sunlight(filename); break;
+      case 14: Old_TV(filename); break;
       case 15: break;
-      case 16: break;
-      case 17: break;
+      case 16: Infrared(filename); break;
+      case 17: Skew(filename); break;
       case 18: break;
       default: cout << "Invalid Selection\n"; break;
     }
