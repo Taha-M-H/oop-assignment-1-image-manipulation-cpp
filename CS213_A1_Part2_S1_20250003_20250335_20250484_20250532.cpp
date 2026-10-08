@@ -955,12 +955,12 @@ int main() {
       break;
     }
 
-    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 10-EdgeDetection \n 11-Crop Images \n 14-OldTV \n 15-purpleImage\n";
+    
     cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 9-Merge \n 10-EdgeDetection \n 11-Crop \n 12-Blur \n 13-Sunlight \n 14-OldTV \n 15-Purple \n 16-Infrared \n 17-Skew \n 18-Oil Painting \nOr enter 0 to exit the program: \n";
     cin >> choice;
 
     switch (choice) {
-      case 0: cout << "Exiting Program...\n"; return 0;  
+      case 0: cout << "Exiting Program...\n"; return 0;
       case 1: Grayscale(filename); break;
       case 2: Black_and_White(filename); break;
       case 3: Invert(filename); break;
@@ -969,20 +969,16 @@ int main() {
       case 6: Rotate(filename); break;
       case 7: Darken_and_Lighten(filename); break;
       case 8: Resize(filename); break;
-      case 10: edgeDetection(filename); break;
-      case 11: CropImages(filename); break;
-      case 14: OldTV(filename); break;
-      case 15:purpleImage(filename); break;
       case 9: Merge(filename); break;
       case 10: Edge_Detection(filename); break;
-      case 11: break;
+      case 11: CropImages(filename); break;
       case 12: Blur(filename); break;
       case 13: Sunlight(filename); break;
-      case 14: Old_TV(filename); break;
-      case 15: break;
+      case 14: OldTV(filename); break;
+      case 15: purpleImage(filename); break;
       case 16: Infrared(filename); break;
       case 17: Skew(filename); break;
-      case 18: break;
+      case 18: break; // Add the corresponding filter function here when available.
       default: cout << "Invalid Selection\n"; break;
     }
   }
