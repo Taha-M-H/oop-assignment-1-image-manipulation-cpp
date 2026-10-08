@@ -654,7 +654,7 @@ int main() {
       break;
     }
 
-    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 10-EdgeDetection \n 14-OldTV \n";
+    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 10-EdgeDetection \n 14-OldTV \n 15-Crop Images \n";
     cin >> choice;
 
     switch (choice) {
