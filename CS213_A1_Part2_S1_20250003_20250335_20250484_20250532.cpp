@@ -558,10 +558,6 @@ int rotate(string filename) {
   return 0;
 }
 
-
-
-
-
 int edgeDetection(string filename) {
 
     Image image(filename);
@@ -614,8 +610,6 @@ int edgeDetection(string filename) {
     return 0;
 }
 
-
-
 int OldTV(string filename) {
     Image image(filename);
     int H = image.height;
@@ -637,8 +631,105 @@ int OldTV(string filename) {
     cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
     cin >> filename;
     image.saveImage(filename);
+    return 0;
 }
 
+int merge(string filename) {
+  cout << "input second image: \n";
+  string image2;
+  cin >> image2;
+  Image img1(filename);
+  Image img2(image2);
+
+  if (img1.width == img2.width && img1.height == img2.height) {
+    Image result(img1.width, img1.height);
+
+    for (int i = 0; i < img1.width; i++) {
+      for (int j = 0; j < img1.height; j++) {
+        for (int k = 0; k < 3; k++) {
+          result(i,j,k) = (img1(i,j,k) + img2(i,j,k)) / 2;
+        }
+      }
+    }
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    result.saveImage(filename);
+    return 0;
+  }
+
+  int choice;
+    cout << "Images have different dimensions!\n";
+    cout << " 1- Resize to fit largest dimensions\n 2- Merge common area (crop to smallest dimensions)\n";
+    cin >> choice;
+
+  if (choice == 1) {
+    int maxw = max(img1.width, img2.width);
+    int maxh = max(img1.height,img2.height);
+    
+    Image result(maxw,maxh);
+
+    for (int i = 0; i < maxw; i++) {
+      for (int j = 0; j < maxh; j++) {
+        int i1 = i * img1.width / maxw;
+        int j1 = j * img1.height / maxh;
+
+        int i2 = i * img2.width / maxw;
+        int j2 = j * img2.height / maxh;
+
+        for (int k = 0; k < 3; k++) {
+          result(i,j,k) = (img1(i1,j1,k) + img2(i2,j2,k)) / 2;
+        }
+      }
+    }
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    result.saveImage(filename);
+    return 0;
+  } 
+
+  else if (choice == 2) {
+    int minw = min(img1.width, img2.width);
+    int minh = min(img1.height,img2.height);
+
+    Image result(minw,minh);
+
+    for (int i = 0; i < minw; i++) {
+      for (int j = 0; j < minh; j++) {
+        for (int k = 0; k < 3; k++) {
+          result(i,j,k) = (img1(i,j,k) + img2(i,j,k)) / 2;
+        }
+      }
+    }
+
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    result.saveImage(filename);
+    return 0;
+  }
+
+  else {
+    cout << "Invalid choice!\n" << endl;
+    return 1;
+  }
+}
+
+int sunlight(string filename) {
+  Image image(filename);
+  Image result(image.width,image.height);
+
+  for (int i = 0; i < image.width; i++) {
+    for (int j = 0; j < image.height; j++) {
+      
+      result(i,j,0) = min(255, (int)(image(i,j,0) * 1.2));
+      result(i,j,1) = min(255, (int)(image(i,j,1) * 1.15));
+      result(i,j,2) = image(i,j,2);
+    }
+  }
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    result.saveImage(filename);
+    return 0;
+}
 
 int main() {
   int choice;
@@ -654,7 +745,7 @@ int main() {
       break;
     }
 
-    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 10-EdgeDetection \n 14-OldTV \n";
+    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 9-Merge \n 10-EdgeDetection \n 11-Crop \n 12-Blur \n 13-Sunlight \n 14-OldTV \n 15-Purple \n 16-Infrared \n 17-Skew \n 18-Oil Painting \n";
     cin >> choice;
 
     switch (choice) {
@@ -666,8 +757,16 @@ int main() {
       case 6: rotate(filename); break;
       case 7: Darken_and_Lighten(filename); break;
       case 8: Resize(filename); break;
+      case 9: merge(filename); break;
       case 10: edgeDetection(filename); break;
+      case 11: break;
+      case 12: break;
+      case 13: sunlight(filename); break;
       case 14: OldTV(filename); break;
+      case 15: break;
+      case 16: break;
+      case 17: break;
+      case 18: break;
       default: cout << "Invalid Selection\n"; break;
     }
   }
