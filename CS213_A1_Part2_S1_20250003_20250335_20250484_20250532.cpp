@@ -713,6 +713,24 @@ int merge(string filename) {
   }
 }
 
+int sunlight(string filename) {
+  Image image(filename);
+  Image result(image.width,image.height);
+
+  for (int i = 0; i < image.width; i++) {
+    for (int j = 0; j < image.height; j++) {
+      
+      result(i,j,0) = min(255, (int)(image(i,j,0) * 1.2));
+      result(i,j,1) = min(255, (int)(image(i,j,1) * 1.15));
+      result(i,j,2) = image(i,j,2);
+    }
+  }
+  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    result.saveImage(filename);
+    return 0;
+}
+
 int main() {
   int choice;
   string filename; 
@@ -743,7 +761,7 @@ int main() {
       case 10: edgeDetection(filename); break;
       case 11: break;
       case 12: break;
-      case 13: break;
+      case 13: sunlight(filename); break;
       case 14: OldTV(filename); break;
       case 15: break;
       case 16: break;
