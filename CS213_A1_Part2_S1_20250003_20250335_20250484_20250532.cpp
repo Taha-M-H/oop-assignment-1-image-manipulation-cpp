@@ -640,6 +640,40 @@ int OldTV(string filename) {
 }
 
 
+int CropImages(string filename) {
+    Image image(filename);
+    int x, y, w, h;
+    bool isValid = false;
+
+    while (!isValid) {
+        cout << "enter the position that you want to crop from :(x/y)\n";
+        cin >> x >> y;
+        cout << "enter dimensions: (width, height)\n";
+        cin >> w >> h; 
+
+        if (x < 0 || y < 0 || w <= 0 || h <= 0 || (x + w) > image.width || (y + h) > image.height) {
+            cout << "Invalid input! Please enter dimensions inside the image bounds.\n\n";
+        } else {
+            isValid = true;
+        }
+    }
+
+    Image CropedImage(w, h);
+    for (int i = 0; i < w; i++) {
+        for (int j = 0; j < h; j++) {
+            for (int k = 0; k < 3; k++) {
+                CropedImage(i, j, k) = image(i + x, j + y, k);
+            }
+        }
+    }
+
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    CropedImage.saveImage(filename);
+
+}
+
+
 int main() {
   int choice;
   string filename; 
@@ -654,7 +688,7 @@ int main() {
       break;
     }
 
-    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 10-EdgeDetection \n 14-OldTV \n 15-Crop Images \n";
+    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 10-EdgeDetection \n 11-Crop Images \n 14-OldTV \n";
     cin >> choice;
 
     switch (choice) {
@@ -667,6 +701,7 @@ int main() {
       case 7: Darken_and_Lighten(filename); break;
       case 8: Resize(filename); break;
       case 10: edgeDetection(filename); break;
+      case 11: CropImages(filename); break;
       case 14: OldTV(filename); break;
       default: cout << "Invalid Selection\n"; break;
     }
