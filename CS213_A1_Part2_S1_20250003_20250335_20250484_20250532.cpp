@@ -1,7 +1,7 @@
 /*
- * CS213 - Assignment 1 - Part 1
+ * CS213 - Assignment 1 - Part 2
  * Course: Object Oriented Programming, CS213
- * Section: S31 S32
+ * Section: S1 S2
  *
  * Team Members & IDs:
  *   - Ibrahim Ayman, 20250003
@@ -11,7 +11,7 @@
  *
  * Work Breakdown:
  *   - 20250003: Filters 1, 5, ..., Menu
- *   - 20250335: Filters 2, 6, ...
+ *   - 20250335: Filters 2, 6, 10, 14
  *   - 20250484: Filters 3, 7, ...
  *   - 20250532: Filters 4, 8, ...
  *
@@ -558,6 +558,88 @@ int rotate(string filename) {
   return 0;
 }
 
+
+
+
+
+int edgeDetection(string filename) {
+
+    Image image(filename);
+    int H = image.height;
+    int W = image.width;
+    for (int i = 0; i < W; i++) {
+        for (int j = 0; j < H; j++) {
+            int avg = 0;
+            for (int k = 0; k < 3; k++) {
+                avg += image(i,j,k);
+            }
+
+            avg /= 3;
+
+            image(i,j,0) = avg;
+            image(i,j,1) = avg;
+            image(i,j,2) = avg;
+        }
+    }
+
+    Image edgeDetected_pic(W , H);
+    for (int i = 0; i < W -1; i++) {
+        for (int j = 0; j < H -1; j++) {
+            int DiffSideways = image(i,j,0) - image(i + 1,j,0);
+            int DiffVerticly = image(i,j,0) - image(i,j + 1,0);
+
+
+            if (DiffSideways > 40 || DiffSideways < -40) {
+                for (int k = 0; k < 3; k++) {
+                    edgeDetected_pic(i,j,k) = 0;
+                }
+            }
+            else if (DiffVerticly > 40 || DiffVerticly < -40) {
+                for (int k = 0; k < 3; k++) {
+                    edgeDetected_pic(i,j,k) = 0;
+                }
+            }
+            else  {
+                for (int k = 0; k < 3; k++) {
+                    edgeDetected_pic(i,j,k) = 255;
+                }
+            }
+
+        }
+    }
+
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    edgeDetected_pic.saveImage(filename);
+    return 0;
+}
+
+
+
+int OldTV(string filename) {
+    Image image(filename);
+    int H = image.height;
+    int W = image.width;
+    int spacing =2;
+    if (spacing < H/100) {
+        spacing = H/100;}
+
+    for (int i = 0; i < W ; i++) {
+        for (int j = 0; j < H ; j+= spacing) {
+           for (int k = 0; k < 3; k++) {
+               image(i,j,k) = image(i,j,k) * 0.7;
+
+           }
+        }
+    }
+
+
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    image.saveImage(filename);
+}
+
+
 int main() {
   int choice;
   string filename; 
@@ -572,7 +654,7 @@ int main() {
       break;
     }
 
-    cout << "Choose which filter you want to apply: \n1-Gray Scale \n2-Black & White \n3-Invert \n4-Frame \n5-Flip \n6-Rotate \n7-Darken/Lighten \n8-Resize\n";
+    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 10-EdgeDetection \n 14-OldTV \n";
     cin >> choice;
 
     switch (choice) {
@@ -584,6 +666,8 @@ int main() {
       case 6: rotate(filename); break;
       case 7: Darken_and_Lighten(filename); break;
       case 8: Resize(filename); break;
+      case 10: edgeDetection(filename); break;
+      case 14: OldTV(filename); break;
       default: cout << "Invalid Selection\n"; break;
     }
   }
