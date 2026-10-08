@@ -646,12 +646,12 @@ int CropImages(string filename) {
     bool isValid = false;
 
     while (!isValid) {
-        cout << "enter the position that you want to crop from :(x/y)\n";
+        cout << "enter the position that you want to crop from :(x / y)\n";
         cin >> x >> y;
-        cout << "enter dimensions: (width, height)\n";
-        cin >> w >> h; 
+        cout << "enter dimensions: (width / height)\n";
+        cin >> w >> h;
 
-        if (x < 0 || y < 0 || w <= 0 || h <= 0 || (x + w) > image.width || (y + h) > image.height) {
+        if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > image.width || y + h > image.height) {
             cout << "Invalid input! Please enter dimensions inside the image bounds.\n\n";
         } else {
             isValid = true;
@@ -670,8 +670,32 @@ int CropImages(string filename) {
     cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
     cin >> filename;
     CropedImage.saveImage(filename);
-
+    return 0;
 }
+
+int purpleImage(string filename) {
+    Image image(filename);
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+          int tempR,tempG,tempB;
+
+          tempR=image(i,j,0)*1.1;
+          tempG=image(i,j,1)*0.8;
+          tempB=image(i,j,2)*1.3;
+          
+          image(i,j,0)=min(tempR,255);
+          image(i,j,1)=min(tempG,255);
+          image(i,j,2)=min(tempB,255);
+        }
+    }
+
+    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> filename;
+    image.saveImage(filename);
+    return 0;
+}
+
+
 
 
 int main() {
@@ -688,7 +712,7 @@ int main() {
       break;
     }
 
-    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 10-EdgeDetection \n 11-Crop Images \n 14-OldTV \n";
+    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 10-EdgeDetection \n 11-Crop Images \n 14-OldTV \n 15-purpleImage\n";
     cin >> choice;
 
     switch (choice) {
@@ -703,6 +727,7 @@ int main() {
       case 10: edgeDetection(filename); break;
       case 11: CropImages(filename); break;
       case 14: OldTV(filename); break;
+      case 15:purpleImage(filename); break;
       default: cout << "Invalid Selection\n"; break;
     }
   }
