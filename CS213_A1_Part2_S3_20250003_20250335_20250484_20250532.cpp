@@ -13,7 +13,7 @@
  *   - 20250003: Filters 1, 5, 9, 13, Menu
  *   - 20250335: Filters 2, 6, 10, 14
  *   - 20250484: Filters 3, 7, 11, 15
- *   - 20250532: Filters 4, 8, 12, 16
+ *   - 20250532: Filters 4, 8, 12, 16, 17, 18
  *
  * Description:
  *   Console-based image processing application. Loads an image, applies a
@@ -22,21 +22,76 @@
 
 #include <iostream>
 #include <cmath>
-using namespace std;
 #include "Image_Class.h"
 
-int Skew(string filename) {
-    Image image(filename);
+using namespace std;
 
-    int skew_choice;
-    cout << "Choose skew direction:\n";
-    cout << "1 - Horizontal Skew\n";
-    cout << "2 - Vertical Skew\n";
+
+Image Oil(const Image& image) {
+    Image result(image.width, image.height);
+
+    int radius = 4;
+    const int levels = 20;
+
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+            int intensityCount[levels] = {0};
+            int sumR[levels] = {0};
+            int sumG[levels] = {0};
+            int sumB[levels] = {0};
+
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dy = -radius; dy <= radius; dy++) {
+                    int ni = i + dx;
+                    int nj = j + dy;
+
+                    if (ni >= 0 && ni < image.width && nj >= 0 && nj < image.height) {
+                        int r = image(ni, nj, 0);
+                        int g = image(ni, nj, 1);
+                        int b = image(ni, nj, 2);
+
+                        int intensity = (int)(0.299 * r + 0.587 * g + 0.114 * b);
+                        int curLevel = (intensity * levels) / 256;
+
+                        if (curLevel >= levels) curLevel = levels - 1;
+
+                        intensityCount[curLevel]++;
+                        sumR[curLevel] += r;
+                        sumG[curLevel] += g;
+                        sumB[curLevel] += b;
+                    }
+                }
+            }
+
+            int maxIndex = 0;
+            int maxCount = 0;
+            for (int l = 0; l < levels; l++) {
+                if (intensityCount[l] > maxCount) {
+                    maxCount = intensityCount[l];
+                    maxIndex = l;
+                }
+            }
+
+            result(i, j, 0) = sumR[maxIndex] / maxCount;
+            result(i, j, 1) = sumG[maxIndex] / maxCount;
+            result(i, j, 2) = sumB[maxIndex] / maxCount;
+        }
+    }
+
+    return result;
+}
+
+Image Skew(const Image& image) {
+    
+  int skew_choice;
+
+    cout << "Choose skew direction: (1 for horizontal, 2 for vertical): ";
+  
     cin >> skew_choice;
 
     if (skew_choice != 1 && skew_choice != 2) {
         cout << "Invalid choice!\n";
-        return 1;
+        return image;
     }
 
     double skew_factor;
@@ -45,7 +100,7 @@ int Skew(string filename) {
 
     if (skew_factor < -1.0 || skew_factor > 1.0) {
         cout << "Invalid skew factor! It must be between -1.0 and 1.0.\n";
-        return 1;
+        return image;
     }
 
     int newWidth = image.width;
@@ -96,17 +151,10 @@ int Skew(string filename) {
             }
         }
     }
-
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-
-    cin >> filename;
-    skewedImage.saveImage(filename);
-
-    return 0;
+    return skewedImage;
 }
 
-int Infrared(string filename) {
-    Image image(filename);
+void Infrared(Image& image) {
 
     for (int i = 0; i < image.width; i++) {
         for (int j = 0; j < image.height; j++) {
@@ -121,24 +169,16 @@ int Infrared(string filename) {
             image(i, j, 2) = brightness;
         }
     }
-
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    image.saveImage(filename);
-
-    return 0;
 }
 
-int Blur(string filename) {
-    Image image(filename);
-
+void Blur(Image& image) {
     int kernelSize;
     cout << "Enter the size of the blur kernel (odd number): ";
     cin >> kernelSize;
 
     if (kernelSize % 2 == 0 || kernelSize < 1) {
         cout << "Invalid kernel size! It must be a positive odd number.\n";
-        return 1;
+        return;
     }
 
     Image blurredImage(image.width, image.height);
@@ -169,16 +209,10 @@ int Blur(string filename) {
             }
         }
     }
-
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    blurredImage.saveImage(filename);
-
-    return 0;
+    image = blurredImage;
 }
 
-int Resize(string filename) {
-    Image image(filename);
+Image Resize(const Image& image) {
 
     int resize_choice;
 
@@ -195,7 +229,7 @@ int Resize(string filename) {
 
         if (newWidth <= 0 || newHeight <= 0) {
             cout << "Invalid dimensions, width and height must be greater than 0.\n";
-            return 1;
+            return image;
         }
     }
 
@@ -208,7 +242,7 @@ int Resize(string filename) {
 
         if (ratio <= 0) {
             cout << "Invalid ratio! The ratio must be greater than 0.\n";
-            return 1;
+            return image;
         }
 
         newWidth = static_cast<int>(round(image.width * ratio));
@@ -216,14 +250,14 @@ int Resize(string filename) {
 
         if (newWidth <= 0 || newHeight <= 0) {
             cout << "The ratio is too small and resulted in invalid dimensions.\n";
-            return 1;
+            return image;
         }
     }
 
     else {
 
         cout << "Invalid choice!\n";
-        return 1;
+        return image;
     }
 
     Image resizedImage(newWidth, newHeight);
@@ -239,19 +273,10 @@ int Resize(string filename) {
             }
         }
     }
-
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-
-    cin >> filename;
-
-    resizedImage.saveImage(filename);
-
-    return 0;
+    return resizedImage;
 }
 
-int Simple_Frame(string filename)
-{
-    Image image(filename);
+Image Simple_Frame(const Image& image) {
 
     int thickness;
     int frame_color[3];
@@ -294,17 +319,10 @@ int Simple_Frame(string filename)
             }
         }
     }
-
-    cout << "Enter the name of the new image after conversion and specify the extension (.jpg, .png, .....): ";
-    cin >> filename;
-
-    newImage.saveImage(filename);
-
-    return 0;
+    return newImage;
 }
 
-void Double_Frame(Image &image, int thickness, int color[])
-{
+void Double_Frame(Image &image, int thickness, int color[]) {
     int width = image.width;
     int height = image.height;
 
@@ -329,8 +347,7 @@ void Double_Frame(Image &image, int thickness, int color[])
     }
 }
 
-void Diamond_Frame(Image &image, int thickness, int color[])
-{
+void Diamond_Frame(Image &image, int thickness, int color[]) {
     int width = image.width;
     int height = image.height;
 
@@ -393,10 +410,8 @@ void Diamond_Frame(Image &image, int thickness, int color[])
     }
 }
 
-int Decorative_Frame(string filename)
-{
-    Image image(filename);
-
+Image Decorative_Frame(const Image& image) {
+  
     int choice;
     int thickness;
     int frame_color[3];
@@ -408,7 +423,7 @@ int Decorative_Frame(string filename)
     if (choice != 1 && choice != 2)
     {
         cout << "Invalid choice!\n";
-        return 1;
+        return image;
     }
 
     cout << "Enter frame thickness: ";
@@ -469,16 +484,10 @@ int Decorative_Frame(string filename)
     {
         Diamond_Frame(newImage, thickness, decoration_color);
     }
-
-    cout << "Enter the name of the new image after conversion and specify the extension (.jpg, .png, .....): ";
-    cin >> filename;
-
-    newImage.saveImage(filename);
-
-    return 0;
+    return newImage;
 }
 
-int Add_Frame(string filename)
+Image Add_Frame(const Image& image)
 {
     int choice;
 
@@ -487,24 +496,20 @@ int Add_Frame(string filename)
 
     if (choice == 1)
     {
-        Simple_Frame(filename);
+        return Simple_Frame(image);
     }
     else if (choice == 2)
     {
-        Decorative_Frame(filename);
+        return Decorative_Frame(image);
     }
     else
     {
         cout << "Invalid choice!\n";
-        return 1;
+        return image;
     }
-
-    return 0;
 }
 
-int Grayscale(string filename) {
-
-  Image image(filename);
+void Grayscale(Image& image) {
   
   for (int i = 0; i < image.width; i++) {
     for (int j = 0; j < image.height; j++) {
@@ -520,17 +525,10 @@ int Grayscale(string filename) {
       image(i,j,2) = avg;
     }
   }
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-  cin >> filename;
-  image.saveImage(filename);
-
-  return 0;
 }
 
-int Flip(string filename) {
+void Flip(Image& image) {
 
-  Image image(filename);
-  
   int choice;
   cout << "Choose: \n1-Vertical FLip \n2-Horizontal Flip:\n";
   cin >> choice;
@@ -559,19 +557,13 @@ int Flip(string filename) {
 
   else {
     cout << "Invalid Choice!\n";
-    return 1;
+    return;
   }
 
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-  cin >> filename;
-  flipped_image.saveImage(filename);
-
-  return 0;
+  image = flipped_image;
 }
 
-int Darken_and_Lighten(string filename) {
-
-  Image image(filename);
+void Darken_and_Lighten(Image& image) {
 
   int choice;
   cout << "Choose: \n1-Darken \n2-Lighten:\n";
@@ -583,7 +575,7 @@ int Darken_and_Lighten(string filename) {
     cin.clear();
     cin.ignore(1000, '\n');
     cout << "Invalid input!\n";
-    return 1;
+    return;
   }
 
   else if (choice == 1) {
@@ -616,19 +608,12 @@ int Darken_and_Lighten(string filename) {
 
   else {
     cout << "Invalid choice!\n" << endl;
-    return 1;
+    return;
   }
-
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-  cin >> filename;
-  new_image.saveImage(filename);
-
-  return 0;
+  image = new_image;
 }
 
-int Invert(string filename) {
-
-  Image image(filename);
+void Invert(Image& image) {
 
   Image inverted_image(image.width, image.height);
 
@@ -639,17 +624,10 @@ int Invert(string filename) {
       }
     }
   }
-
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-  cin >> filename;
-  inverted_image.saveImage(filename);
-
-  return 0;
+  image = inverted_image;
 }
 
-int Black_and_White(string filename) {
-
-  Image image(filename);
+void Black_and_White(Image& image) {
 
   for (int i = 0; i < image.width; i++) {
     for (int j = 0; j < image.height; j++) {
@@ -660,17 +638,10 @@ int Black_and_White(string filename) {
         image(i, j, k) = value;
     }
   }
-
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-  cin >> filename;
-  image.saveImage(filename);
-
-  return 0;
 }
 
-int Rotate(string filename) {
+Image Rotate(const Image& image) {
 
-  Image image(filename);
   int choice ;
     cout << "Choose: \n1-90 \n2-180 \n3-270\n";
     cin >> choice;
@@ -678,11 +649,11 @@ int Rotate(string filename) {
       cin.clear();
       cin.ignore(1000, '\n');
       cout << "Invalid input!\n";
-      return 1;
+      return image;
     }
     else if (choice < 1 || choice > 3) {
       cout << "Invalid choice!\n" << endl;
-      return 1;
+      return image;
     }
 
 
@@ -702,17 +673,11 @@ int Rotate(string filename) {
       }
     }
   }
-
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-  cin >> filename;
-  rotated_pic.saveImage(filename);
-
-  return 0;
+  return rotated_pic;
 }
 
-int Edge_Detection(string filename) {
+void Edge_Detection(Image& image) {
 
-    Image image(filename);
     int H = image.height;
     int W = image.width;
     for (int i = 0; i < W; i++) {
@@ -755,52 +720,32 @@ int Edge_Detection(string filename) {
 
         }
     }
-
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    edgeDetected_pic.saveImage(filename);
-    return 0;
+    image = edgeDetected_pic;
 }
 
-int Den_TV(string filename) {
-    Image image(filename);
+void Den_TV(Image& image) {
     int H = image.height;
     int W = image.width;
 
     for (int i = 0; i < W ; i++) {
         for (int j = 0; j < H -3 ; j += 4) {
-            {
-                   for (int k = 0; k < 3; k++) {
-                       image(i,j,k) *= 0.7;
-                       image(i,j + 1,k) *= 0.7;
+            for (int k = 0; k < 3; k++) {
+               image(i,j,k) *= 0.7;
+               image(i,j + 1,k) *= 0.7;
 
-                       if (image(i,j + 2,k)> 196) {
-                           image(i,j + 2,k)=255;}
-                       else{image(i,j + 2,k) *= 1.3;}
+               if (image(i,j + 2,k)> 196) {
+                   image(i,j + 2,k)=255;}
+               else{image(i,j + 2,k) *= 1.3;}
 
-                       if (image(i,j + 3,k)> 196) {
-                           image(i,j + 3,k)=255;}
-                       else{image(i,j + 3,k) *= 1.3;}
+               if (image(i,j + 3,k)> 196) {
+                   image(i,j + 3,k)=255;}
+               else{image(i,j + 3,k) *= 1.3;}
+             }
+         }
+     }
+ }
 
-
-                   }
-                }
-        }
-    }
-
-
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    image.saveImage(filename);
-    return 0;
-}
-
-int Merge(string filename) {
-  cout << "input second image: \n";
-  string image2;
-  cin >> image2;
-  Image img1(filename);
-  Image img2(image2);
+Image Merge(const Image& img1, const Image& img2) {
 
   if (img1.width == img2.width && img1.height == img2.height) {
     Image result(img1.width, img1.height);
@@ -812,10 +757,7 @@ int Merge(string filename) {
         }
       }
     }
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    result.saveImage(filename);
-    return 0;
+    return result;
   }
 
   int choice;
@@ -842,10 +784,7 @@ int Merge(string filename) {
         }
       }
     }
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    result.saveImage(filename);
-    return 0;
+    return result;
   } 
 
   else if (choice == 2) {
@@ -861,21 +800,16 @@ int Merge(string filename) {
         }
       }
     }
-
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    result.saveImage(filename);
-    return 0;
+    return result;
   }
 
   else {
     cout << "Invalid choice!\n" << endl;
-    return 1;
+    return img1;
   }
 }
 
-int Sunlight(string filename) {
-  Image image(filename);
+void Sunlight(Image& image) {
   Image result(image.width,image.height);
 
   for (int i = 0; i < image.width; i++) {
@@ -886,14 +820,10 @@ int Sunlight(string filename) {
       result(i,j,2) = image(i,j,2);
     }
   }
-  cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    result.saveImage(filename);
-    return 0;
+    image = result;
 }
 
-int CropImages(string filename) {
-    Image image(filename);
+Image Crop(const Image& image) {
     int x, y, w, h;
     bool isValid = false;
 
@@ -918,15 +848,11 @@ int CropImages(string filename) {
             }
         }
     }
-
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    CropedImage.saveImage(filename);
-    return 0;
+    return CropedImage;
 }
 
-int purpleImage(string filename) {
-    Image image(filename);
+void Purple(Image& image) {
+
     for (int i = 0; i < image.width; i++) {
         for (int j = 0; j < image.height; j++) {
           int tempR,tempG,tempB;
@@ -940,15 +866,7 @@ int purpleImage(string filename) {
           image(i,j,2)=min(tempB,255);
         }
     }
-
-    cout << "Please enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> filename;
-    image.saveImage(filename);
-    return 0;
 }
-
-
-
 
 int main() {
   int choice;
@@ -964,33 +882,55 @@ int main() {
       break;
     }
 
-    
-    cout << "Choose which filter you want to apply: \n 1-Gray Scale \n 2-Black & White \n 3-Invert \n 4-Frame \n 5-Flip \n 6-Rotate \n 7-Darken/Lighten \n 8-Resize \n 9-Merge \n 10-Edge Detection \n 11-Crop \n 12-Blur \n 13-Sunlight \n 14-Den Den TV \n 15-Purple \n 16-Infrared \n 17-Skew \n 18-Oil Painting \nOr enter 0 to exit the program: \n";
+    Image image(filename);
+
+    cout << "Choose which filter you want to apply: \n0-Exit \n1-Gray Scale \n2-Black & White \n3-Invert \n4-Frame \n5-Flip \n6-Rotate \n7-Darken/Lighten \n8-Resize \n9-Merge \n10-Edge Detection \n11-Crop \n12-Blur \n13-Sunlight \n14-Den TV \n15-Purple \n16-Infrared \n17-Skew \n18-Oil Painting";
     cin >> choice;
 
-    switch (choice) {
-      case 0: cout << "Exiting Program...\n"; return 0;
-      case 1: Grayscale(filename); break;
-      case 2: Black_and_White(filename); break;
-      case 3: Invert(filename); break;
-      case 4: Add_Frame(filename); break;
-      case 5: Flip(filename); break;
-      case 6: Rotate(filename); break;
-      case 7: Darken_and_Lighten(filename); break;
-      case 8: Resize(filename); break;
-      case 9: Merge(filename); break;
-      case 10: Edge_Detection(filename); break;
-      case 11: CropImages(filename); break;
-      case 12: Blur(filename); break;
-      case 13: Sunlight(filename); break;
-      case 14: Den_TV(filename); break;
-      case 15: purpleImage(filename); break;
-      case 16: Infrared(filename); break;
-      case 17: Skew(filename); break;
-      case 18: break; // Add the corresponding filter function here when available.
-      default: cout << "Invalid Selection\n"; break;
+    if  (choice == 0) {
+      cout << "Exiting Program...\n";
+      break;
     }
-  }
 
+    switch (choice) {
+      case 1: Grayscale(image); break;
+      case 2: Black_and_White(image); break;
+      case 3: Invert(image); break;
+      case 4: image = Add_Frame(image); break;
+      case 5: Flip(image); break;
+      case 6: image = Rotate(image); break;
+      case 7: Darken_and_Lighten(image); break;
+      case 8: image = Resize(image); break;
+      case 9: {
+        string image2Filename;
+
+        cout << "Enter the name of the second image to merge (ex: img2.jpg): \n";
+        cin >> image2Filename;
+
+        Image image2(image2Filename);
+        
+        image = Merge(image, image2);
+         break;
+      }
+      case 10: Edge_Detection(image); break;
+      case 11: image = Crop(image); break;
+      case 12: Blur(image); break;
+      case 13: Sunlight(image); break;
+      case 14: Den_TV(image); break;
+      case 15: Purple(image); break;
+      case 16: Infrared(image); break;
+      case 17: image = Skew(image); break;
+      case 18: image = Oil(image); break;
+      default: cout << "Invalid Selection\n"; continue;
+    }
+
+    string outputFilename;
+
+    cout << "Filter applied successfully!\n";
+    cout << "Enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+    cin >> outputFilename;
+    image.saveImage(outputFilename);
+
+  }
   return 0;
 }
