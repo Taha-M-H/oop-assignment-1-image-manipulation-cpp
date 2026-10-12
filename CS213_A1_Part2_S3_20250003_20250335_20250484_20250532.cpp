@@ -87,22 +87,30 @@ Image Skew(const Image& image) {
     
   int skew_choice;
 
-    cout << "Choose skew direction: (1 for horizontal, 2 for vertical): ";
+    while (true) {
+        cout << "Choose skew direction: (1 for horizontal, 2 for vertical): ";
   
-    cin >> skew_choice;
-
-    if (skew_choice != 1 && skew_choice != 2) {
-        cout << "Invalid choice!\n";
-        return image;
+        cin >> skew_choice;
+        if (skew_choice != 1 && skew_choice != 2) {
+            cout << "Invalid choice!\n";
+            continue;
+        }
+        else {break;}
     }
 
+
     double skew_factor;
+
+
+    while (true) {
     cout << "Enter skew factor (e.g., 0.5 for 50%): ";
     cin >> skew_factor;
 
     if (skew_factor < -1.0 || skew_factor > 1.0) {
         cout << "Invalid skew factor! It must be between -1.0 and 1.0.\n";
-        return image;
+        continue;
+    }
+    else {break;}
     }
 
     int newWidth = image.width;
@@ -884,9 +892,18 @@ int main() {
       break;
     }
 
+      try {
+          Image image(filename);
+      }
+      catch (const std::invalid_argument&) {
+          continue;
+      }
+
     Image image(filename);
 
-    cout << "Choose which filter you want to apply: \n0-Exit \n1-Gray Scale \n2-Black & White \n3-Invert \n4-Frame \n5-Flip \n6-Rotate \n7-Darken/Lighten \n8-Resize \n9-Merge \n10-Edge Detection \n11-Crop \n12-Blur \n13-Sunlight \n14-Den TV \n15-Purple \n16-Infrared \n17-Skew \n18-Oil Painting";
+    cout << "Choose which filter you want to apply: \n0-Exit \n1-Gray Scale \n2-Black & White \n3-Invert \n4-Frame \n5-Flip \n6-Rotate"
+                                                   " \n7-Darken/Lighten \n8-Resize \n9-Merge \n10-Edge Detection \n11-Crop \n12-Blur"
+                                                   " \n13-Sunlight \n14-Den TV \n15-Purple \n16-Infrared \n17-Skew \n18-Oil Painting\n";
     cin >> choice;
 
     if  (choice == 0) {
@@ -929,10 +946,18 @@ int main() {
     string outputFilename;
 
     cout << "Filter applied successfully!\n";
-    cout << "Enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
-    cin >> outputFilename;
-    image.saveImage(outputFilename);
 
+      while (true) {
+          cout << "Enter the name of the new image after conversion and specify the extension (.jpg, .png, .....):\n";
+          cin >> outputFilename;
+          try {
+              image.saveImage(outputFilename);
+              cout << "Image saved successfully!\n";
+              break;}
+          catch (const std::invalid_argument&) {
+              continue;
+          }
+      }
   }
   return 0;
 }
