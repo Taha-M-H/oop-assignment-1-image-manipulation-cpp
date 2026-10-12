@@ -15,7 +15,7 @@
  *   - 20250484: Filters 3, 7, 11, 15
  *   - 20250532: Filters 4, 8, 12, 16, 17, 18
  *
- * Video link: []
+ * Video link: [https://www.youtube.com/watch?v=3ObpzkpWGNo]
  * Doc link: [https://docs.google.com/document/d/1RKcej-zPl13sPfMlUNSjgGS-IdLiocB8V9fNzaj2Tf4/edit?usp=sharing]
  * Description:
  *   Console-based image processing application. Loads an image, applies a
